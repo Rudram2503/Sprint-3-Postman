@@ -1,0 +1,417 @@
+{
+	"info": {
+		"_postman_id": "5bc901f5-e7c4-484e-9421-af1eeb6b666f",
+		"name": "Movie Service API",
+		"description": "Testing Movie API with Auth using Agile QAEndFragment",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46923454",
+		"_collection_link": "https://rudrampatil-4972201.postman.co/workspace/Rudram-Patil's-Workspace~79025454-cca6-43a3-8458-707a74b84099/collection/46923454-5bc901f5-e7c4-484e-9421-af1eeb6b666f?action=share&source=collection_link&creator=46923454"
+	},
+	"item": [
+		{
+			"name": "Get Auth Code",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"let jsonData = pm.response.json();\r",
+							"\r",
+							"// Validate authCode exists\r",
+							"pm.test(\"Auth code is present\", function () {\r",
+							"    pm.expect(jsonData.auth_code).to.exist; // Fixed property name to auth_code\r",
+							"});\r",
+							"\r",
+							"// Save authCode to environment\r",
+							"pm.environment.set(\"authCode\", jsonData.auth_code); // Fixed property name to auth_code\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {}
+			},
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "user1",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "pass123",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://webapps.tekstac.com/OAuthRestApi/webapi/auth/login",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"OAuthRestApi",
+						"webapi",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "View Movie List",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"let jsonData = pm.response.json();\r",
+							"pm.test(\"Movies list is returned\", () => pm.expect(jsonData.length).to.be.above(0));\r",
+							"\r",
+							"// Save first movie ID and title to environment\r",
+							"pm.environment.set(\"firstMovieId\", jsonData[0].movieId);\r",
+							"pm.environment.set(\"firstMovieTitle\", jsonData[0].movieTitle);\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "LrHb9WTqffw7B-VronYiww",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://webapps.tekstac.com/MovieAPI/MovieService/viewMovieList",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"MovieAPI",
+						"MovieService",
+						"viewMovieList"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "View Movie By ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"let jsonData = pm.response.json();\r",
+							"pm.test(\"Movie ID matches requested\", () => {\r",
+							"    pm.expect(jsonData.movieId).to.eql(Number(pm.environment.get(\"firstMovieId\")));\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {
+					"accept": true
+				}
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "LrHb9WTqffw7B-VronYiww",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://webapps.tekstac.com/MovieAPI/MovieService/viewMovieById/{{firstMovieId}}",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"MovieAPI",
+						"MovieService",
+						"viewMovieById",
+						"{{firstMovieId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "View Movie by Genre",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"let movies = pm.response.json();\r",
+							"pm.test(\"Movies returned for COMEDY genre\", () => pm.expect(movies.length).to.be.above(0));\r",
+							"\r",
+							"movies.forEach(movie => {\r",
+							"    pm.test(`Movie ${movie.movieTitle} is COMEDY`, () => {\r",
+							"        pm.expect(movie.genre).to.eql(\"COMEDY\");\r",
+							"    });\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {
+					"accept": true
+				}
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://webapps.tekstac.com/MovieAPI/MovieService/viewMovieByGenre?genre=COMEDY",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"MovieAPI",
+						"MovieService",
+						"viewMovieByGenre"
+					],
+					"query": [
+						{
+							"key": "genre",
+							"value": "COMEDY"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Add Movie",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {
+					"accept": true
+				}
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "LrHb9WTqffw7B-VronYiww",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "movieId",
+							"value": "15006",
+							"type": "text"
+						},
+						{
+							"key": "movieTitle",
+							"value": "Matilda",
+							"type": "text"
+						},
+						{
+							"key": "durationInMins",
+							"value": "120",
+							"type": "text"
+						},
+						{
+							"key": "language",
+							"value": "English",
+							"type": "text"
+						},
+						{
+							"key": "genre",
+							"value": "COMEDY",
+							"type": "text"
+						},
+						{
+							"key": "releaseDate",
+							"value": "12/12/1992",
+							"type": "text"
+						},
+						{
+							"key": "country",
+							"value": "India",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://webapps.tekstac.com/MovieAPI/MovieService/addMovie",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"MovieAPI",
+						"MovieService",
+						"addMovie"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Movie",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\r",
+							"\r",
+							"let jsonData = pm.response.json();\r",
+							"pm.test(\"Movie deleted successfully\", () => {\r",
+							"    pm.expect(jsonData).to.be.an('array').that.is.not.empty; // Check if the response is an array and not empty\r",
+							"    pm.expect(jsonData[0]).to.have.property('movieId'); // Check if movieId exists in the first object\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://webapps.tekstac.com/MovieAPI/MovieService/deleteMovieById/{{addedMovieId}}",
+					"protocol": "https",
+					"host": [
+						"webapps",
+						"tekstac",
+						"com"
+					],
+					"path": [
+						"MovieAPI",
+						"MovieService",
+						"deleteMovieById",
+						"{{addedMovieId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
